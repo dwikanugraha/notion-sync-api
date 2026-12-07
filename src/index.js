@@ -9,7 +9,7 @@ async function pushToNotion(env, items) {
   const sukses = [];
   const gagal = [];
   for (const item of items) {
-    const nama = `${item.mata_kuliah} - ${item.ruangan}`;
+    const nama = `${item.ruangan} - ${item.mata_kuliah}`;
     try {
       const { start, end } = parseJadwalString(item.jadwal_string);
       const page = await createPage(env, nama, start, end);
