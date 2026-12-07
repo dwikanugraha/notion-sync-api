@@ -39,7 +39,7 @@ async function cronSync(env) {
 }
 
 async function route(request, env) {
-  const { pathname } = new URL(request.url);
+  const { pathname, searchParams } = new URL(request.url);
 
   if (pathname === '/' && request.method === 'GET') {
     return json({ status: 'API Jadwal ke Notion sedang berjalan.' });
@@ -54,9 +54,10 @@ async function route(request, env) {
     return json(items.length ? await pushToNotion(env, items) : { message: 'Tidak ada jadwal yang ditemukan untuk disinkronkan.' });
   }
 
-  // Trigger manual cron; menghapus isi database, jadi wajib secret.
+  // Trigger manual cron; menghapus isi database, jadi wajib secret (header atau ?key= untuk browser).
   if (pathname === '/api/cron') {
-    if (!env.CRON_SECRET || request.headers.get('authorization') !== `Bearer ${env.CRON_SECRET}`) {
+    const key = searchParams.get('key') ?? request.headers.get('authorization')?.replace(/^Bearer /, '');
+    if (!env.CRON_SECRET || key !== env.CRON_SECRET) {
       throw new HttpError(401, 'Unauthorized');
     }
     return json(await cronSync(env));
