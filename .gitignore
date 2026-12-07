@@ -11,3 +11,7 @@ venv/
 
 # VS Code settings
 .vscode/
+# Wrangler
+.wrangler/
+.dev.vars
+node_modules/
